@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Razonamiento Abstracto - Preparación PUCE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Colores institucionales inspirados en PUCE (Azul marino / Celeste institucional) */
+        .bg-puce-dark { background-color: #003366; }
+        .text-puce-dark { color: #003366; }
+        .border-puce-dark { border-color: #003366; }
+        .bg-puce-accent { background-color: #0077b6; }
+        .hover-bg-puce:hover { background-color: #002244; }
+
+        .svg-container svg,
+        svg.figure-cell {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Animación suave para transiciones */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar Superior -->
+    <header class="bg-puce-dark text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/10 p-2 rounded-lg">
+                    <i data-lucide="brain-circuit" class="w-6 h-6 text-sky-300"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight leading-tight">Simulador Admisión PUCE</h1>
+                    <p class="text-xs text-sky-200 hidden sm:block">Aptitud Abstracta y Razonamiento Espacial</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <!-- Temporizador -->
+                <div id="timer-badge" class="hidden flex items-center space-x-1.5 bg-white/10 px-3 py-1.5 rounded-full text-sm font-mono font-semibold border border-white/20">
+                    <i data-lucide="clock" class="w-4 h-4 text-sky-300"></i>
+                    <span id="timer-display">35:00</span>
+                </div>
+                <button onclick="resetToHome()" id="btn-home" class="hidden text-xs sm:text-sm bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition font-medium flex items-center gap-1">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>Inicio</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- VISTA 1: PANTALLA DE INICIO / CONFIGURACIÓN -->
+        <section id="view-home" class="fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center">
+                <span class="inline-block bg-sky-100 text-puce-dark text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+                    Entrenamiento Oficial Interactivo
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+                    Razonamiento Abstracto
+                </h2>
+                <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+                    Practica con ejercicios diseñados bajo la estructura de evaluación de la Pontificia Universidad Católica del Ecuador. Selecciona un módulo específico o realiza un simulacro completo cronometrado de 30 preguntas.
+                </p>
+            </div>
+
+            <!-- Selector de Modos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Tarjeta 1: Analogías -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center mb-4">
+                            <i data-lucide="git-compare" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-1">Analogías de Figuras</h3>
+                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                            10 ejercicios: identifica la relación lógica de transformación entre dos figuras iniciales y aplícala a una tercera ("A es a B como C es a...").
+                        </p>
+                    </div>
+                    <button onclick="startQuiz('analogias')" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-800 font-semibold rounded-lg text-sm transition">
+                        Practicar Analogías
+                    </button>
+                </div>
+
+                <!-- Tarjeta 2: Matrices -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+                            <i data-lucide="grid-3x3" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-1">Matrices de Figuras</h3>
+                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                            10 ejercicios: analiza cuadrículas 3x3 buscando patrones horizontales, verticales o de superposición para hallar la pieza faltante.
+                        </p>
+                    </div>
+                    <button onclick="startQuiz('matrices')" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-800 font-semibold rounded-lg text-sm transition">
+                        Practicar Matrices
+                    </button>
+                </div>
+
+                <!-- Tarjeta 3: Series -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+                            <i data-lucide="arrow-right-circle" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-1">Series de Figuras</h3>
+                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                            10 ejercicios: deduce el siguiente elemento de una secuencia gráfica evaluando giros, desplazamientos y alternancia de elementos.
+                        </p>
+                    </div>
+                    <button onclick="startQuiz('series')" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-amber-600 hover:text-white text-slate-800 font-semibold rounded-lg text-sm transition">
+                        Practicar Series
+                    </button>
+                </div>
+
+                <!-- Tarjeta 4: Simulacro Completo -->
+                <div class="bg-gradient-to-br from-[#003366] to-[#00509d] text-white rounded-xl p-5 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-white/15 text-sky-200 flex items-center justify-center mb-4">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-white text-lg mb-1">Simulacro Integral</h3>
+                        <p class="text-xs text-sky-100 mb-4 leading-relaxed">
+                            30 ejercicios combinados (10 Analogías, 10 Matrices y 10 Series) con tiempo límite (35 minutos) y reporte detallado.
+                        </p>
+                    </div>
+                    <button onclick="startQuiz('completo')" class="w-full py-2.5 px-4 bg-white text-puce-dark hover:bg-sky-50 font-bold rounded-lg text-sm transition shadow">
+                        Iniciar Simulacro
+                    </button>
+                </div>
+            </div>
+
+            <!-- Consejos Rápidos -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-slate-700">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-puce-dark shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold text-puce-dark mb-1">Recomendaciones para el examen de Razonamiento Abstracto:</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-600">
+                            <li>Observa primero los cambios globales (rotación, simetría, inversión) y luego los detalles (puntos, líneas, rellenos).</li>
+                            <li>En las matrices 3x3, verifica si el patrón funciona por filas (izquierda a derecha) o por columnas (arriba hacia abajo).</li>
+                            <li>Usa el botón <strong>"Comprobar respuesta"</strong> durante la práctica para ver la explicación inmediata de cada ejercicio.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: EJECUCIÓN DEL CUESTIONARIO -->
+        <section id="view-quiz" class="hidden fade-in space-y-5">
+            <!-- Barra superior de progreso y navegación rápida -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span id="q-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                            Analogías de Figuras
+                        </span>
+                        <span class="text-sm font-bold text-slate-700">
+                            Pregunta <span id="q-current">1</span> de <span id="q-total">30</span>
+                        </span>
+                    </div>
+                    <button onclick="confirmFinish()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition">
+                        Finalizar ahora
+                    </button>
+                </div>
+
+                <!-- Puntos de navegación -->
+                <div id="question-dots" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <!-- Tarjeta Principal de Pregunta -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+                <p id="q-instruction" class="text-sm sm:text-base font-semibold text-slate-800 mb-5 text-center"></p>
+
+                <!-- Área del Planteamiento Gráfico -->
+                <div id="q-prompt-area" class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 sm:p-6 mb-6 flex items-center justify-center min-h-[150px]"></div>
+
+                <!-- Grid de Opciones (A, B, C, D) -->
+                <div id="q-options-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                <!-- Caja de Explicación -->
+                <div id="q-explanation-box" class="hidden mt-6 p-4 rounded-xl border text-sm">
+                    <div class="flex items-start gap-2.5">
+                        <div id="exp-icon" class="shrink-0 mt-0.5"></div>
+                        <div>
+                            <p id="exp-title" class="font-bold text-slate-900 mb-1"></p>
+                            <p id="exp-text" class="text-slate-700 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles Inferiores -->
+                <div class="mt-7 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none font-semibold text-sm flex items-center gap-1.5 transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span>Anterior</span>
+                    </button>
+
+                    <button id="btn-check" onclick="verifyCurrentAnswer()" class="hidden px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm flex items-center gap-1.5 shadow-xs transition">
+                        <i data-lucide="check-check" class="w-4 h-4"></i>
+                        <span>Comprobar respuesta</span>
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-puce-dark hover-bg-puce text-white font-semibold text-sm flex items-center gap-1.5 shadow-xs transition">
+                        <span id="btn-next-text">Siguiente</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 3: RESULTADOS Y REPORTE -->
+        <section id="view-results" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center">
+                <div class="w-14 h-14 rounded-2xl bg-sky-100 text-puce-dark flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="bar-chart-3" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Resultado del Simulacro</h2>
+                <p class="text-sm text-slate-500 mb-6">Resumen de tu desempeño en razonamiento abstracto</p>
+
+                <!-- Métricas Principales -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Aciertos</p>
+                        <p id="res-score" class="text-2xl sm:text-3xl font-extrabold text-puce-dark mt-1">0/30</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Porcentaje</p>
+                        <p id="res-percent" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0%</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p class="text-xs font-semibold text-slate-500 uppercase">Tiempo Empleado</p>
+                        <p id="res-time" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">00:00</p>
+                    </div>
+                </div>
+
+                <!-- Desglose por Categoría -->
+                <div id="res-breakdown" class="max-w-xl mx-auto text-left space-y-3 bg-slate-50/70 p-5 rounded-xl border border-slate-200/80 mb-8"></div>
+
+                <!-- Acciones Finales -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="reviewExam()" class="px-5 py-2.5 rounded-xl bg-puce-dark hover-bg-puce text-white font-semibold text-sm flex items-center gap-2 transition">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span>Revisar todas las preguntas</span>
+                    </button>
+                    <button onclick="resetToHome()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm flex items-center gap-2 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Volver al inicio</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Confirmación (sin usar confirm()) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Confirmar acción</h3>
+            <p id="modal-body" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">
+                    Cancelar
+                </button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-lg bg-puce-dark hover-bg-puce text-white text-sm font-semibold transition">
+                    Aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // GENERADOR DE GRÁFICOS SVG VECTORIALES PARA CADA CELDA
+        // ============================================================================
+        function drawCell(cfg = {}) {
+            try {
+                // Si la celda corresponde al signo de interrogación (?)
+                if (cfg.isQuestionMark) {
+                    return `
+                        <svg viewBox="0 0 100 100" class="figure-cell bg-sky-50/60 border border-dashed border-sky-400 rounded-lg">
+                            <text x="50" y="63" text-anchor="middle" font-size="44" font-weight="800" fill="#003366">?</text>
+                        </svg>
+                    `;
+                }
+
+                const strokeColor = '#0f172a';
+                const strokeWidth = 3;
+                const outer = cfg.outer || 'none';
+                const outerFill = cfg.outerFill || '#ffffff';
+                const outerRot = cfg.outerRot || 0;
+
+                const inner = cfg.inner || 'none';
+                const innerFill = cfg.innerFill || '#003366';
+                const innerRot = cfg.innerRot || 0;
+
+                const lines = cfg.lines || [];
+                const dots = cfg.dots || [];
+                const dotColor = cfg.dotColor || '#003366';
+
+                // Helper para formas exteriores (centradas en 50,50)
+                let outerSvg = '';
+                if (outer === 'square') {
+                    outerSvg = `<rect x="16" y="16" width="68" height="68" rx="4" fill="${outerFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" transform="rotate(${outerRot} 50 50)"/>`;
+                } else if (outer === 'circle') {
+                    outerSvg = `<circle cx="50" cy="50" r="34" fill="${outerFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" transform="rotate(${outerRot} 50 50)"/>`;
+                } else if (outer === 'triangle') {
+                    outerSvg = `<polygon points="50,15 86,80 14,80" fill="${outerFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round" transform="rotate(${outerRot} 50 50)"/>`;
+                } else if (outer === 'diamond') {
+                    outerSvg = `<polygon points="50,13 87,50 50,87 13,50" fill="${outerFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round" transform="rotate(${outerRot} 50 50)"/>`;
+                } else if (outer === 'hexagon') {
+                    outerSvg = `<polygon points="50,14 82,32 82,68 50,86 18,68 18,32" fill="${outerFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round" transform="rotate(${outerRot} 50 50)"/>`;
+                }
+
+                // Helper para líneas internas
+                let linesSvg = '';
+                lines.forEach(line => {
+                    if (line === 'h') {
+                        linesSvg += `<line x1="20" y1="50" x2="80" y2="50" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round"/>`;
+                    } else if (line === 'v') {
+                        linesSvg += `<line x1="50" y1="20" x2="50" y2="80" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round"/>`;
+                    } else if (line === 'd1') {
+                        linesSvg += `<line x1="24" y1="24" x2="76" y2="76" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round"/>`;
+                    } else if (line === 'd2') {
+                        linesSvg += `<line x1="76" y1="24" x2="24" y2="76" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round"/>`;
+                    }
+                });
+
+                // Helper para figuras internas / flechas / manecillas
+                let innerSvg = '';
+                if (inner === 'square') {
+                    innerSvg = `<rect x="36" y="36" width="28" height="28" rx="2" fill="${innerFill}" stroke="${strokeColor}" stroke-width="2.4" transform="rotate(${innerRot} 50 50)"/>`;
+                } else if (inner === 'circle') {
+                    innerSvg = `<circle cx="50" cy="50" r="14" fill="${innerFill}" stroke="${strokeColor}" stroke-width="2.4" transform="rotate(${innerRot} 50 50)"/>`;
+                } else if (inner === 'triangle') {
+                    innerSvg = `<polygon points="50,34 65,62 35,62" fill="${innerFill}" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" transform="rotate(${innerRot} 50 50)"/>`;
+                } else if (inner === 'diamond') {
+                    innerSvg = `<polygon points="50,33 67,50 50,67 33,50" fill="${innerFill}" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" transform="rotate(${innerRot} 50 50)"/>`;
+                } else if (inner === 'cross') {
+                    innerSvg = `
+                        <g transform="rotate(${innerRot} 50 50)">
+                            <line x1="34" y1="50" x2="66" y2="50" stroke="${innerFill === '#ffffff' ? '#0f172a' : innerFill}" stroke-width="3.5" stroke-linecap="round"/>
+                            <line x1="50" y1="34" x2="50" y2="66" stroke="${innerFill === '#ffffff' ? '#0f172a' : innerFill}" stroke-width="3.5" stroke-linecap="round"/>
+                        </g>
+                    `;
+                } else if (inner === 'arrow') {
+                    // Flecha apuntando hacia arriba (0°) por defecto
+                    innerSvg = `
+                        <g transform="rotate(${innerRot} 50 50)">
+                            <line x1="50" y1="76" x2="50" y2="24" stroke="#003366" stroke-width="4" stroke-linecap="round"/>
+                            <polyline points="36,38 50,22 64,38" fill="none" stroke="#003366" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                    `;
+                } else if (inner === 'half_arrow') {
+                    // Manecilla / flecha corta desde el centro (50,50) hacia arriba (0°)
+                    innerSvg = `
+                        <g transform="rotate(${innerRot} 50 50)">
+                            <circle cx="50" cy="50" r="4" fill="#003366"/>
+                            <line x1="50" y1="50" x2="50" y2="20" stroke="#003366" stroke-width="3.5" stroke-linecap="round"/>
+                            <polyline points="41,29 50,19 59,29" fill="none" stroke="#003366" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                    `;
+                }
+
+                // Coordenadas de puntos según posición clave
+                const dotCoords = {
+                    center: [50, 50],
+                    tl: [24, 24],
+                    tc: [50, 24],
+                    tr: [76, 24],
+                    lc: [24, 50],
+                    rc: [76, 50],
+                    bl: [24, 76],
+                    bc: [50, 76],
+                    br: [76, 76]
+                };
+
+                let dotsSvg = '';
+                dots.forEach(pos => {
+                    const pt = dotCoords[pos];
+                    if (pt) {
+                        dotsSvg += `<circle cx="${pt[0]}" cy="${pt[1]}" r="5.5" fill="${dotColor}" stroke="#0f172a" stroke-width="2"/>`;
+                    }
+                });
+
+                return `
+                    <svg viewBox="0 0 100 100" class="figure-cell bg-white border border-slate-200 rounded-lg">
+                        ${outerSvg}
+                        ${linesSvg}
+                        ${innerSvg}
+                        ${dotsSvg}
+                    </svg>
+                `;
+            } catch (err) {
+                return `
+                    <svg viewBox="0 0 100 100" class="figure-cell bg-rose-50 border border-rose-200 rounded-lg">
+                        <text x="50" y="54" text-anchor="middle" font-size="11" fill="#be123c">Error</text>
+                    </svg>
+                `;
+            }
+        }
+
+        // ============================================================================
+        // BANCO DE PREGUNTAS (30 PREGUNTAS: 10 ANALOGÍAS, 10 MATRICES Y 10 SERIES)
+        // ============================================================================
+        const QUESTION_BANK = [
+            // --- ANALOGÍAS DE FIGURAS (10 preguntas) ---
+            {
+                id: 'ana-1',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Observa la relación entre las dos primeras figuras y selecciona la opción que completa la analogía:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'square', outerFill: '#ffffff', inner: 'triangle', innerFill: '#003366' }),
+                    drawCell({ outer: 'triangle', outerFill: '#003366', inner: 'square', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff', inner: 'diamond', innerFill: '#003366' }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'diamond', outerFill: '#003366', inner: 'circle', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'diamond', outerFill: '#ffffff', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#003366', inner: 'diamond', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'square', outerFill: '#003366', inner: 'circle', innerFill: '#ffffff' })
+                ],
+                correctIndex: 0,
+                explanation: 'Regla de inversión: La figura interna pasa a ser la figura externa (y viceversa), además se invierten los colores de relleno (blanco pasa a azul oscuro y azul oscuro pasa a blanco).'
+            },
+            {
+                id: 'ana-2',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Identifica el patrón de rotación y cambio para completar la analogía:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'none', inner: 'arrow', innerRot: 0, dots: ['bl'] }),
+                    drawCell({ outer: 'none', inner: 'arrow', innerRot: 90, dots: ['tl'] }),
+                    drawCell({ outer: 'none', inner: 'arrow', innerRot: 180, dots: ['tr'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'none', inner: 'arrow', innerRot: 90, dots: ['br'] }),
+                    drawCell({ outer: 'none', inner: 'arrow', innerRot: 270, dots: ['br'] }),
+                    drawCell({ outer: 'none', inner: 'arrow', innerRot: 270, dots: ['bl'] }),
+                    drawCell({ outer: 'none', inner: 'arrow', innerRot: 0, dots: ['br'] })
+                ],
+                correctIndex: 1,
+                explanation: 'Toda la figura gira 90° en sentido horario (agujas del reloj). La flecha apunta hacia abajo (180°) y al girar 90° horario apunta a la izquierda (270°), mientras el punto superior derecho pasa a la esquina inferior derecha.'
+            },
+            {
+                id: 'ana-3',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Analiza la transformación de lados y elementos internos:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', dots: ['center'] }),
+                    drawCell({ outer: 'square', outerFill: '#ffffff', dots: ['lc', 'rc'] }),
+                    drawCell({ outer: 'square', outerFill: '#ffffff', dots: ['lc', 'rc'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'hexagon', outerFill: '#ffffff', dots: ['tl', 'tc', 'tr'] }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', dots: ['center'] }),
+                    drawCell({ outer: 'hexagon', outerFill: '#ffffff', dots: ['tl', 'center', 'br'] }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff', dots: ['tl', 'tr', 'bl', 'br'] })
+                ],
+                correctIndex: 2,
+                explanation: 'De la primera a la segunda figura aumenta el número de lados del polígono (de triángulo a cuadrado) y se suma 1 punto interno (de 1 a 2 puntos). Por tanto, el cuadrado pasa a hexágono y de 2 puntos pasa a 3 puntos.'
+            },
+            {
+                id: 'ana-4',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Encuentra la figura que guarda la misma relación lógica:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ lines: ['h', 'v'], dots: ['tl', 'br'], dotColor: '#003366' }),
+                    drawCell({ lines: ['d1', 'd2'], dots: ['tr', 'bl'], dotColor: '#ffffff' }),
+                    drawCell({ lines: ['h', 'v'], dots: ['tr'], dotColor: '#003366' }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ lines: ['h', 'v'], dots: ['tl'], dotColor: '#ffffff' }),
+                    drawCell({ lines: ['d1', 'd2'], dots: ['tr'], dotColor: '#003366' }),
+                    drawCell({ lines: ['d1', 'd2'], dots: ['br'], dotColor: '#ffffff' }),
+                    drawCell({ lines: ['d1', 'd2'], dots: ['bl'], dotColor: '#ffffff' })
+                ],
+                correctIndex: 2,
+                explanation: 'Las líneas ortogonales (+) se transforman en diagonales (X), los puntos giran una esquina en sentido horario y cambian su relleno de oscuro a blanco.'
+            },
+            {
+                id: 'ana-5',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Observa cómo cambian el contorno y la figura central entre la primera y segunda figura:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'circle', outerFill: '#003366', inner: 'cross', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'diamond', outerFill: '#003366', inner: 'cross', innerFill: '#ffffff' }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'diamond', outerFill: '#ffffff', inner: 'square', innerFill: '#003366' }),
+                    drawCell({ outer: 'diamond', outerFill: '#003366', inner: 'square', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'square', outerFill: '#ffffff', inner: 'diamond', innerFill: '#003366' }),
+                    drawCell({ outer: 'diamond', outerFill: '#ffffff', inner: 'cross', innerFill: '#003366' })
+                ],
+                correctIndex: 0,
+                explanation: 'El contorno mantiene su forma geométrica pero invierte su color (de oscuro a blanco), y la cruz central se reemplaza por una figura sólida de color oscuro.'
+            },
+            {
+                id: 'ana-6',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Determina qué figura completa la analogía según la posición de los puntos:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'square', dots: ['tc', 'bc'] }),
+                    drawCell({ outer: 'square', dots: ['lc', 'rc'] }),
+                    drawCell({ outer: 'triangle', dots: ['tl', 'tr'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'triangle', dots: ['tl', 'bl'] }),
+                    drawCell({ outer: 'triangle', dots: ['lc', 'rc'] }),
+                    drawCell({ outer: 'triangle', dots: ['bl', 'br'] }),
+                    drawCell({ outer: 'square', dots: ['bl', 'br'] })
+                ],
+                correctIndex: 2,
+                explanation: 'La figura exterior no cambia y los dos puntos opuestos realizan un giro de 90° alrededor del centro. Los puntos superiores (tl, tr) giran 90° para quedar en la parte inferior (bl, br).'
+            },
+            {
+                id: 'ana-7',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Identifica la relación de ejes y puntos en la siguiente analogía:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'circle', lines: ['h'], dots: ['tc'] }),
+                    drawCell({ outer: 'circle', lines: ['v'], dots: ['rc'] }),
+                    drawCell({ outer: 'hexagon', lines: ['d1'], dots: ['tr'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'hexagon', lines: ['d2'], dots: ['br'] }),
+                    drawCell({ outer: 'hexagon', lines: ['d1'], dots: ['br'] }),
+                    drawCell({ outer: 'hexagon', lines: ['d2'], dots: ['bl'] }),
+                    drawCell({ outer: 'circle', lines: ['d2'], dots: ['br'] })
+                ],
+                correctIndex: 0,
+                explanation: 'El polígono exterior se conserva. La línea interna gira 90° en sentido horario (de diagonal d1 a diagonal d2) y el punto también avanza 90° en sentido horario (de superior derecha a inferior derecha).'
+            },
+            {
+                id: 'ana-8',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Completa la analogía observando la transformación de los elementos internos:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'square', inner: 'triangle', innerFill: '#003366', dots: ['tl'] }),
+                    drawCell({ outer: 'square', inner: 'triangle', innerFill: '#ffffff', dots: ['tr', 'br'] }),
+                    drawCell({ outer: 'circle', inner: 'square', innerFill: '#003366', dots: ['bl'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'circle', inner: 'square', innerFill: '#003366', dots: ['tl', 'tr'] }),
+                    drawCell({ outer: 'circle', inner: 'square', innerFill: '#ffffff', dots: ['tl', 'tr'] }),
+                    drawCell({ outer: 'square', inner: 'square', innerFill: '#ffffff', dots: ['tl', 'tr'] }),
+                    drawCell({ outer: 'circle', inner: 'triangle', innerFill: '#ffffff', dots: ['tl', 'br'] })
+                ],
+                correctIndex: 1,
+                explanation: 'El relleno de la figura interior cambia de oscuro a blanco y la cantidad de puntos se duplica (de 1 punto a 2 puntos).'
+            },
+            {
+                id: 'ana-9',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Analiza el giro de la figura central y el cambio de posición del punto:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'diamond', inner: 'half_arrow', innerRot: 90, dots: ['lc'] }),
+                    drawCell({ outer: 'diamond', inner: 'half_arrow', innerRot: 270, dots: ['rc'] }),
+                    drawCell({ outer: 'square', inner: 'half_arrow', innerRot: 0, dots: ['tc'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'square', inner: 'half_arrow', innerRot: 90, dots: ['bc'] }),
+                    drawCell({ outer: 'square', inner: 'half_arrow', innerRot: 180, dots: ['tc'] }),
+                    drawCell({ outer: 'square', inner: 'half_arrow', innerRot: 180, dots: ['bc'] }),
+                    drawCell({ outer: 'diamond', inner: 'half_arrow', innerRot: 180, dots: ['bc'] })
+                ],
+                correctIndex: 2,
+                explanation: 'Tanto la manecilla interna como el punto externo realizan un giro de 180° (posición opuesta). De 0° (arriba) pasa a 180° (abajo), y el punto pasa de arriba (tc) a abajo (bc).'
+            },
+            {
+                id: 'ana-10',
+                category: 'analogias',
+                categoryName: 'Analogías de Figuras',
+                instruction: 'Selecciona la opción que mantiene la misma correspondencia lógica:',
+                type: 'analogy',
+                prompt: [
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', lines: ['v'] }),
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#ffffff', lines: ['h'] }),
+                    drawCell({ outer: 'diamond', inner: 'triangle', innerFill: '#003366', lines: ['d1'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'diamond', inner: 'triangle', innerFill: '#ffffff', lines: ['d1'] }),
+                    drawCell({ outer: 'diamond', inner: 'triangle', innerFill: '#ffffff', lines: ['d2'] }),
+                    drawCell({ outer: 'diamond', inner: 'circle', innerFill: '#ffffff', lines: ['d2'] }),
+                    drawCell({ outer: 'square', inner: 'triangle', innerFill: '#ffffff', lines: ['d2'] })
+                ],
+                correctIndex: 1,
+                explanation: 'La figura interior aclara su relleno (de oscuro a blanco) y la línea divisoria gira 90° en sentido horario (de la diagonal d1 a la diagonal d2).'
+            },
+
+            // --- MATRICES DE FIGURAS (10 preguntas) ---
+            {
+                id: 'mat-1',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Completa la matriz 3x3 identificando el patrón por filas y columnas:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ outer: 'circle', outerFill: '#ffffff', inner: 'triangle', innerFill: '#003366' }),
+                    drawCell({ outer: 'square', outerFill: '#ffffff', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', inner: 'square', innerFill: '#003366' }),
+
+                    drawCell({ outer: 'square', outerFill: '#ffffff', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', inner: 'square', innerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff', inner: 'triangle', innerFill: '#003366' }),
+
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', inner: 'square', innerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff', inner: 'triangle', innerFill: '#003366' }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'square', outerFill: '#ffffff', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff', inner: 'square', innerFill: '#003366' }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'square', outerFill: '#003366', inner: 'circle', innerFill: '#ffffff' })
+                ],
+                correctIndex: 0,
+                explanation: 'En cada fila y en cada columna deben aparecer una vez cada figura exterior (círculo, cuadrado, triángulo) y cada figura interior. En la tercera fila ya están el triángulo exterior y el círculo exterior, por lo que falta el cuadrado exterior con círculo interior.'
+            },
+            {
+                id: 'mat-2',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Observa la suma/superposición de elementos en cada fila para hallar la celda faltante:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ lines: ['h'], dots: ['tc'] }),
+                    drawCell({ lines: ['v'], dots: ['bc'] }),
+                    drawCell({ lines: ['h', 'v'], dots: ['tc', 'bc'] }),
+
+                    drawCell({ lines: ['d1'], dots: ['tl'] }),
+                    drawCell({ lines: ['d2'], dots: ['br'] }),
+                    drawCell({ lines: ['d1', 'd2'], dots: ['tl', 'br'] }),
+
+                    drawCell({ lines: ['h'], dots: ['lc'] }),
+                    drawCell({ lines: ['d1'], dots: ['rc'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ lines: ['h', 'v'], dots: ['lc', 'rc'] }),
+                    drawCell({ lines: ['h', 'd1'], dots: ['lc', 'rc'] }),
+                    drawCell({ lines: ['d1', 'd2'], dots: ['tc', 'bc'] }),
+                    drawCell({ lines: ['h', 'd1'], dots: ['center'] })
+                ],
+                correctIndex: 1,
+                explanation: 'Principio de superposición: La tercera columna de cada fila es el resultado de combinar (sumar) los trazos y puntos de la primera y la segunda columna.'
+            },
+            {
+                id: 'mat-3',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Determina la figura que completa la progresión en la matriz:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ outer: 'diamond', dots: ['tc'] }),
+                    drawCell({ outer: 'diamond', dots: ['tc', 'rc'] }),
+                    drawCell({ outer: 'diamond', dots: ['tc', 'rc', 'bc'] }),
+
+                    drawCell({ outer: 'circle', dots: ['rc'] }),
+                    drawCell({ outer: 'circle', dots: ['rc', 'bc'] }),
+                    drawCell({ outer: 'circle', dots: ['rc', 'bc', 'lc'] }),
+
+                    drawCell({ outer: 'square', dots: ['bc'] }),
+                    drawCell({ outer: 'square', dots: ['bc', 'lc'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'square', dots: ['bc', 'lc', 'rc'] }),
+                    drawCell({ outer: 'diamond', dots: ['bc', 'lc', 'tc'] }),
+                    drawCell({ outer: 'square', dots: ['bc', 'lc', 'tc'] }),
+                    drawCell({ outer: 'square', dots: ['tl', 'tr', 'bl'] })
+                ],
+                correctIndex: 2,
+                explanation: 'Cada fila mantiene la misma figura geométrica (rombo, círculo, cuadrado) y va añadiendo un punto adicional siguiendo el sentido de las agujas del reloj. En la tercera fila: abajo -> abajo+izquierda -> abajo+izquierda+arriba.'
+            },
+            {
+                id: 'mat-4',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Analiza el giro de la manecilla en cada fila y columna:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 0 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 45 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 90 }),
+
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 90 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 135 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 180 }),
+
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 180 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 225 }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 315 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 0 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 180 }),
+                    drawCell({ outer: 'circle', inner: 'half_arrow', innerRot: 270 })
+                ],
+                correctIndex: 3,
+                explanation: 'En cada fila hacia la derecha, la manecilla gira 45° en sentido horario. En la tercera fila pasa de 180° (abajo) a 225° (abajo-izquierda), por lo que la siguiente posición es 270° (apuntando directamente a la izquierda).'
+            },
+            {
+                id: 'mat-5',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Observa la distribución de colores en las figuras exteriores a lo largo de la matriz:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ outer: 'square', outerFill: '#003366' }),
+                    drawCell({ outer: 'square', outerFill: '#ffffff' }),
+                    drawCell({ outer: 'square', outerFill: '#003366' }),
+
+                    drawCell({ outer: 'circle', outerFill: '#ffffff' }),
+                    drawCell({ outer: 'circle', outerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff' }),
+
+                    drawCell({ outer: 'triangle', outerFill: '#003366' }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff' }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff' }),
+                    drawCell({ outer: 'triangle', outerFill: '#003366' }),
+                    drawCell({ outer: 'square', outerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#003366' })
+                ],
+                correctIndex: 1,
+                explanation: 'Cada fila conserva su figura geométrica (cuadrados, círculos, triángulos) y alterna los rellenos. En la tercera fila se alterna oscuro, blanco, oscuro.'
+            },
+            {
+                id: 'mat-6',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Identifica la relación de puntos en cada fila de la matriz:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ outer: 'square', dots: ['tl'] }),
+                    drawCell({ outer: 'square', dots: ['tl', 'tr'] }),
+                    drawCell({ outer: 'square', dots: ['tl', 'tr', 'br'] }),
+
+                    drawCell({ outer: 'diamond', dots: ['tc'] }),
+                    drawCell({ outer: 'diamond', dots: ['tc', 'rc'] }),
+                    drawCell({ outer: 'diamond', dots: ['tc', 'rc', 'bc'] }),
+
+                    drawCell({ outer: 'circle', dots: ['bl'] }),
+                    drawCell({ outer: 'circle', dots: ['bl', 'tl'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'circle', dots: ['bl', 'tl', 'tr'] }),
+                    drawCell({ outer: 'circle', dots: ['bl', 'tl', 'br'] }),
+                    drawCell({ outer: 'diamond', dots: ['bl', 'tl', 'tr'] }),
+                    drawCell({ outer: 'circle', dots: ['tl', 'tr', 'br'] })
+                ],
+                correctIndex: 0,
+                explanation: 'En cada fila se mantiene la figura exterior y se añade 1 punto por columna en sentido horario. En la tercera fila: inferior izquierda (bl) -> superior izquierda (tl) -> superior derecha (tr).'
+            },
+            {
+                id: 'mat-7',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Observa el patrón de figuras internas y líneas en cada fila:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ outer: 'square', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'square', inner: 'square', innerFill: '#003366' }),
+                    drawCell({ outer: 'square', inner: 'triangle', innerFill: '#003366' }),
+
+                    drawCell({ outer: 'circle', inner: 'circle', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'circle', inner: 'square', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'circle', inner: 'triangle', innerFill: '#ffffff' }),
+
+                    drawCell({ outer: 'diamond', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'diamond', inner: 'square', innerFill: '#003366' }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'diamond', inner: 'circle', innerFill: '#003366' }),
+                    drawCell({ outer: 'diamond', inner: 'triangle', innerFill: '#ffffff' }),
+                    drawCell({ outer: 'diamond', inner: 'triangle', innerFill: '#003366' }),
+                    drawCell({ outer: 'square', inner: 'triangle', innerFill: '#003366' })
+                ],
+                correctIndex: 2,
+                explanation: 'En cada fila se mantiene el contorno exterior y el color del relleno interior, mientras la figura interna sigue el orden: círculo -> cuadrado -> triángulo.'
+            },
+            {
+                id: 'mat-8',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Analiza la combinación de trazos horizontales, verticales y diagonales:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ lines: ['h'] }),
+                    drawCell({ lines: ['v'] }),
+                    drawCell({ lines: ['h', 'v'] }),
+
+                    drawCell({ lines: ['d1'] }),
+                    drawCell({ lines: ['d2'] }),
+                    drawCell({ lines: ['d1', 'd2'] }),
+
+                    drawCell({ lines: ['h', 'v'] }),
+                    drawCell({ lines: ['d1', 'd2'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ lines: ['h', 'v', 'd1', 'd2'] }),
+                    drawCell({ lines: ['h', 'd2'] }),
+                    drawCell({ lines: ['v', 'd1'] }),
+                    drawCell({ lines: ['h', 'v', 'd1'] })
+                ],
+                correctIndex: 0,
+                explanation: 'Al igual que en las filas anteriores, la tercera celda une todos los trazos presentes en la primera y segunda celda: líneas horizontal y vertical junto con ambas diagonales.'
+            },
+            {
+                id: 'mat-9',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Determina qué celda completa la matriz según la posición de los puntos:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ outer: 'hexagon', dots: ['tc'] }),
+                    drawCell({ outer: 'hexagon', dots: ['bc'] }),
+                    drawCell({ outer: 'hexagon', dots: ['tc', 'bc'] }),
+
+                    drawCell({ outer: 'hexagon', dots: ['lc'] }),
+                    drawCell({ outer: 'hexagon', dots: ['rc'] }),
+                    drawCell({ outer: 'hexagon', dots: ['lc', 'rc'] }),
+
+                    drawCell({ outer: 'hexagon', dots: ['tl'] }),
+                    drawCell({ outer: 'hexagon', dots: ['br'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'hexagon', dots: ['tr', 'bl'] }),
+                    drawCell({ outer: 'hexagon', dots: ['tl', 'br'] }),
+                    drawCell({ outer: 'hexagon', dots: ['tl', 'tr', 'br'] }),
+                    drawCell({ outer: 'hexagon', dots: ['center'] })
+                ],
+                correctIndex: 1,
+                explanation: 'La tercera columna reúne los puntos de la primera y la segunda columna. Al unir superior izquierda (tl) e inferior derecha (br), se obtienen ambos puntos en la misma celda.'
+            },
+            {
+                id: 'mat-10',
+                category: 'matrices',
+                categoryName: 'Matrices de Figuras',
+                instruction: 'Observa la secuencia de giros en filas y columnas para encontrar la respuesta:',
+                type: 'matrix',
+                prompt: [
+                    drawCell({ inner: 'arrow', innerRot: 0 }),
+                    drawCell({ inner: 'arrow', innerRot: 90 }),
+                    drawCell({ inner: 'arrow', innerRot: 180 }),
+
+                    drawCell({ inner: 'arrow', innerRot: 90 }),
+                    drawCell({ inner: 'arrow', innerRot: 180 }),
+                    drawCell({ inner: 'arrow', innerRot: 270 }),
+
+                    drawCell({ inner: 'arrow', innerRot: 180 }),
+                    drawCell({ inner: 'arrow', innerRot: 270 }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ inner: 'arrow', innerRot: 90 }),
+                    drawCell({ inner: 'arrow', innerRot: 270 }),
+                    drawCell({ inner: 'arrow', innerRot: 180 }),
+                    drawCell({ inner: 'arrow', innerRot: 0 })
+                ],
+                correctIndex: 3,
+                explanation: 'De izquierda a derecha cada flecha rota 90° en sentido horario. En la tercera fila va de 180° a 270°, y el siguiente giro de 90° lleva la flecha a 360° (0°, apuntando hacia arriba).'
+            },
+
+            // --- SERIES DE FIGURAS (10 preguntas) ---
+            {
+                id: 'ser-1',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Identifica la figura que continúa lógicamente la siguiente serie:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'square', dots: ['tl'] }),
+                    drawCell({ outer: 'square', dots: ['tr'] }),
+                    drawCell({ outer: 'square', dots: ['br'] }),
+                    drawCell({ outer: 'square', dots: ['bl'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'square', dots: ['tl'] }),
+                    drawCell({ outer: 'square', dots: ['center'] }),
+                    drawCell({ outer: 'square', dots: ['tr'] }),
+                    drawCell({ outer: 'circle', dots: ['tl'] })
+                ],
+                correctIndex: 0,
+                explanation: 'El punto recorre las cuatro esquinas del cuadrado en sentido horario: superior izquierda -> superior derecha -> inferior derecha -> inferior izquierda -> regresa a superior izquierda.'
+            },
+            {
+                id: 'ser-2',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Observa la alternancia y rotación para encontrar el quinto término:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'triangle', outerFill: '#003366', outerRot: 0 }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', outerRot: 90 }),
+                    drawCell({ outer: 'triangle', outerFill: '#003366', outerRot: 180 }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', outerRot: 270 }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', outerRot: 0 }),
+                    drawCell({ outer: 'triangle', outerFill: '#003366', outerRot: 0 }),
+                    drawCell({ outer: 'triangle', outerFill: '#003366', outerRot: 90 }),
+                    drawCell({ outer: 'triangle', outerFill: '#ffffff', outerRot: 180 })
+                ],
+                correctIndex: 1,
+                explanation: 'Dos patrones simultáneos: 1) El triángulo gira 90° en sentido horario en cada paso (0°, 90°, 180°, 270°, 360°=0°). 2) El color alterna entre oscuro y blanco (oscuro, blanco, oscuro, blanco -> toca oscuro).'
+            },
+            {
+                id: 'ser-3',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Deduce qué figura completa la secuencia gráfica:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'hexagon', inner: 'cross', dots: ['tc'] }),
+                    drawCell({ outer: 'hexagon', inner: 'cross', dots: ['tc', 'bc'] }),
+                    drawCell({ outer: 'hexagon', inner: 'cross', dots: ['tc', 'bc', 'lc'] }),
+                    drawCell({ outer: 'hexagon', inner: 'cross', dots: ['tc', 'bc', 'lc', 'rc'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'hexagon', inner: 'cross', dots: ['tc', 'bc', 'lc'] }),
+                    drawCell({ outer: 'hexagon', inner: 'circle', dots: ['tc', 'bc', 'lc', 'rc'] }),
+                    drawCell({ outer: 'hexagon', inner: 'cross', dots: ['tc', 'bc', 'lc', 'rc', 'center'] }),
+                    drawCell({ outer: 'square', inner: 'cross', dots: ['tc', 'bc', 'lc', 'rc'] })
+                ],
+                correctIndex: 2,
+                explanation: 'En cada paso se agrega un nuevo punto (1, 2, 3, 4 puntos en los extremos). Al completarse los 4 extremos, el quinto punto debe ubicarse en el centro.'
+            },
+            {
+                id: 'ser-4',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Analiza el movimiento independiente de la flecha y el punto:',
+                type: 'series',
+                prompt: [
+                    drawCell({ inner: 'half_arrow', innerRot: 0, dots: ['bl'] }),
+                    drawCell({ inner: 'half_arrow', innerRot: 90, dots: ['tl'] }),
+                    drawCell({ inner: 'half_arrow', innerRot: 180, dots: ['tr'] }),
+                    drawCell({ inner: 'half_arrow', innerRot: 270, dots: ['br'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ inner: 'half_arrow', innerRot: 90, dots: ['bl'] }),
+                    drawCell({ inner: 'half_arrow', innerRot: 0, dots: ['tr'] }),
+                    drawCell({ inner: 'half_arrow', innerRot: 180, dots: ['tl'] }),
+                    drawCell({ inner: 'half_arrow', innerRot: 0, dots: ['bl'] })
+                ],
+                correctIndex: 3,
+                explanation: 'Tanto la manecilla central como el punto exterior avanzan 90° en sentido horario en cada paso, completando un ciclo completo de 360° en la quinta posición (igual a la primera).'
+            },
+            {
+                id: 'ser-5',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Observa el desplazamiento del punto a lo largo del borde de la figura:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'square', dots: ['tl'] }),
+                    drawCell({ outer: 'square', dots: ['tc'] }),
+                    drawCell({ outer: 'square', dots: ['tr'] }),
+                    drawCell({ outer: 'square', dots: ['rc'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'square', dots: ['br'] }),
+                    drawCell({ outer: 'square', dots: ['bl'] }),
+                    drawCell({ outer: 'square', dots: ['bc'] }),
+                    drawCell({ outer: 'square', dots: ['lc'] })
+                ],
+                correctIndex: 0,
+                explanation: 'El punto avanza paso a paso por el perímetro en sentido horario: superior izquierda (tl) -> superior centro (tc) -> superior derecha (tr) -> derecha centro (rc) -> inferior derecha (br).'
+            },
+            {
+                id: 'ser-6',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Identifica el patrón de rotación de 45° en la flecha central:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 0 }),
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 45 }),
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 90 }),
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 135 }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 225 }),
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 180 }),
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 270 }),
+                    drawCell({ outer: 'circle', inner: 'arrow', innerRot: 45 })
+                ],
+                correctIndex: 1,
+                explanation: 'La flecha gira 45° en sentido horario en cada término de la serie: 0° -> 45° -> 90° -> 135° -> 180° (apuntando hacia abajo).'
+            },
+            {
+                id: 'ser-7',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Determina qué figura continúa la serie observando los trazos internos:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'square', lines: ['h'] }),
+                    drawCell({ outer: 'square', lines: ['h', 'v'] }),
+                    drawCell({ outer: 'square', lines: ['h', 'v', 'd1'] }),
+                    drawCell({ outer: 'square', lines: ['h', 'v', 'd1', 'd2'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'square', lines: ['v', 'd1', 'd2'] }),
+                    drawCell({ outer: 'square', lines: ['h', 'v'] }),
+                    drawCell({ outer: 'square', lines: ['h', 'v', 'd1', 'd2'], dots: ['center'] }),
+                    drawCell({ outer: 'circle', lines: ['h', 'v', 'd1', 'd2'] })
+                ],
+                correctIndex: 2,
+                explanation: 'Primero se van agregando las líneas (horizontal, vertical, diagonal 1, diagonal 2). Una vez completas las 4 líneas, el siguiente paso añade un punto central.'
+            },
+            {
+                id: 'ser-8',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Analiza la alternancia entre figura externa y relleno en la secuencia:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'circle', outerFill: '#003366' }),
+                    drawCell({ outer: 'square', outerFill: '#ffffff' }),
+                    drawCell({ outer: 'circle', outerFill: '#003366' }),
+                    drawCell({ outer: 'square', outerFill: '#ffffff' }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'square', outerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#ffffff' }),
+                    drawCell({ outer: 'diamond', outerFill: '#003366' }),
+                    drawCell({ outer: 'circle', outerFill: '#003366' })
+                ],
+                correctIndex: 3,
+                explanation: 'La serie alterna en posiciones impares y pares: en las posiciones impares (1, 3, 5) aparece un círculo oscuro, y en las pares (2, 4) un cuadrado blanco.'
+            },
+            {
+                id: 'ser-9',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Observa el movimiento del punto en sentido antihorario:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'diamond', dots: ['tc'] }),
+                    drawCell({ outer: 'diamond', dots: ['lc'] }),
+                    drawCell({ outer: 'diamond', dots: ['bc'] }),
+                    drawCell({ outer: 'diamond', dots: ['rc'] }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'diamond', dots: ['tc'] }),
+                    drawCell({ outer: 'diamond', dots: ['bc'] }),
+                    drawCell({ outer: 'diamond', dots: ['lc'] }),
+                    drawCell({ outer: 'diamond', dots: ['center'] })
+                ],
+                correctIndex: 0,
+                explanation: 'El punto gira 90° en sentido antihorario en cada paso: arriba (tc) -> izquierda (lc) -> abajo (bc) -> derecha (rc) -> regresa arriba (tc).'
+            },
+            {
+                id: 'ser-10',
+                category: 'series',
+                categoryName: 'Series de Figuras',
+                instruction: 'Encuentra la figura que sigue en esta secuencia de rotaciones:',
+                type: 'series',
+                prompt: [
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', outerRot: 0 }),
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', outerRot: 90 }),
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', outerRot: 180 }),
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', outerRot: 270 }),
+                    drawCell({ isQuestionMark: true })
+                ],
+                options: [
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', outerRot: 90 }),
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', outerRot: 0 }),
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#ffffff', outerRot: 0 }),
+                    drawCell({ outer: 'triangle', inner: 'circle', innerFill: '#003366', outerRot: 180 })
+                ],
+                correctIndex: 1,
+                explanation: 'El triángulo rota 90° en sentido horario en cada paso (0°, 90°, 180°, 270°), completando los 360° en la quinta figura (0°) mientras conserva el círculo oscuro central.'
+            }
+        ];
+
+        // ============================================================================
+        // ESTADO DE LA APLICACIÓN
+        // ============================================================================
+        let state = {
+            mode: 'completo',
+            questions: [],
+            currentIndex: 0,
+            userAnswers: [],      // Almacena el índice seleccionado (0-3) o null
+            checkedStatus: [],    // Almacena si el usuario ya presionó "Comprobar" en esa pregunta
+            isReviewMode: false,
+            timerInterval: null,
+            secondsRemaining: 2100, // 35 minutos para simulacro de 30 preguntas
+            startTime: null
+        };
+
+        // Inicializar iconos de Lucide al cargar
+        lucide.createIcons();
+
+        // ============================================================================
+        // LÓGICA DE NAVEGACIÓN Y CONTROL DEL SIMULADOR
+        // ============================================================================
+        function startQuiz(mode) {
+            state.mode = mode;
+            state.isReviewMode = false;
+            state.currentIndex = 0;
+
+            if (mode === 'completo') {
+                // 30 preguntas combinadas (10 Analogías + 10 Matrices + 10 Series)
+                state.questions = [...QUESTION_BANK];
+                state.secondsRemaining = 35 * 60; // 35 min
+            } else {
+                state.questions = QUESTION_BANK.filter(q => q.category === mode);
+                state.secondsRemaining = 12 * 60; // 12 min para módulo de 10 preguntas
+            }
+
+            state.userAnswers = new Array(state.questions.length).fill(null);
+            state.checkedStatus = new Array(state.questions.length).fill(false);
+            state.startTime = Date.now();
+
+            // Cambiar vistas
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+
+            document.getElementById('timer-badge').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            startTimer();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            updateTimerDisplay();
+            state.timerInterval = setInterval(() => {
+                state.secondsRemaining--;
+                updateTimerDisplay();
+                if (state.secondsRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, state.secondsRemaining) / 60);
+            const secs = Math.max(0, state.secondsRemaining) % 60;
+            const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const el = document.getElementById('timer-display');
+            el.textContent = display;
+
+            const badge = document.getElementById('timer-badge');
+            if (state.secondsRemaining < 60) {
+                badge.classList.add('bg-red-500/30', 'border-red-300', 'text-red-100');
+            } else {
+                badge.classList.remove('bg-red-500/30', 'border-red-300', 'text-red-100');
+            }
+        }
+
+        function renderQuestion() {
+            const q = state.questions[state.currentIndex];
+            const total = state.questions.length;
+            const userAns = state.userAnswers[state.currentIndex];
+            const isRevealed = state.checkedStatus[state.currentIndex] || state.isReviewMode;
+
+            // Actualizar cabecera de pregunta
+            document.getElementById('q-current').textContent = state.currentIndex + 1;
+            document.getElementById('q-total').textContent = total;
+            document.getElementById('q-instruction').textContent = q.instruction;
+
+            // Badge de categoría
+            const catBadge = document.getElementById('q-category-badge');
+            catBadge.textContent = q.categoryName;
+            catBadge.className = 'px-3 py-1 rounded-full text-xs font-bold ';
+            if (q.category === 'analogias') catBadge.className += 'bg-indigo-100 text-indigo-800';
+            if (q.category === 'matrices') catBadge.className += 'bg-emerald-100 text-emerald-800';
+            if (q.category === 'series') catBadge.className += 'bg-amber-100 text-amber-800';
+
+            // Renderizar Puntos de Navegación
+            const dotsContainer = document.getElementById('question-dots');
+            dotsContainer.innerHTML = state.questions.map((_, idx) => {
+                let dotClass = 'w-7 h-7 rounded-lg text-xs font-bold transition flex items-center justify-center border ';
+                const ans = state.userAnswers[idx];
+                const checked = state.checkedStatus[idx] || state.isReviewMode;
+
+                if (idx === state.currentIndex) {
+                    dotClass += 'ring-2 ring-offset-1 ring-[#003366] ';
+                }
+
+                if (checked) {
+                    if (ans === state.questions[idx].correctIndex) {
+                        dotClass += 'bg-emerald-500 text-white border-emerald-600';
+                    } else {
+                        dotClass += 'bg-rose-500 text-white border-rose-600';
+                    }
+                } else if (ans !== null) {
+                    dotClass += 'bg-sky-600 text-white border-sky-700';
+                } else {
+                    dotClass += 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+                }
+
+                return `<button onclick="jumpToQuestion(${idx})" class="${dotClass}">${idx + 1}</button>`;
+            }).join('');
+
+            // Renderizar Planteamiento Gráfico (Analogía, Matriz o Serie)
+            const promptArea = document.getElementById('q-prompt-area');
+            if (q.type === 'analogy') {
+                promptArea.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 shadow-xs rounded-lg">${q.prompt[0]}</div>
+                        <span class="text-xs sm:text-sm font-bold text-slate-400 uppercase px-1">es a</span>
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 shadow-xs rounded-lg">${q.prompt[1]}</div>
+                        <div class="w-full sm:w-auto flex justify-center my-1 sm:my-0">
+                            <span class="px-2.5 py-1 bg-slate-200 text-slate-700 rounded-md text-xs font-extrabold tracking-wide">COMO</span>
+                        </div>
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 shadow-xs rounded-lg">${q.prompt[2]}</div>
+                        <span class="text-xs sm:text-sm font-bold text-slate-400 uppercase px-1">es a</span>
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 shadow-xs rounded-lg">${q.prompt[3]}</div>
+                    </div>
+                `;
+            } else if (q.type === 'matrix') {
+                promptArea.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-slate-200/70 p-2.5 sm:p-3 rounded-xl border border-slate-300">
+                        ${q.prompt.map(cellSvg => `
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-lg shadow-xs">${cellSvg}</div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (q.type === 'series') {
+                promptArea.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                        ${q.prompt.map((cellSvg, i) => `
+                            <div class="flex items-center gap-1.5 sm:gap-2">
+                                <div class="w-16 h-16 sm:w-24 sm:h-24 shadow-xs rounded-lg">${cellSvg}</div>
+                                ${i < q.prompt.length - 1 ? '<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 hidden sm:block"></i>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Renderizar Opciones A, B, C, D
+            const letters = ['A', 'B', 'C', 'D'];
+            const optionsGrid = document.getElementById('q-options-grid');
+            optionsGrid.innerHTML = q.options.map((optSvg, idx) => {
+                let cardStyle = 'border-2 rounded-xl p-3 flex flex-col items-center gap-2 transition cursor-pointer relative ';
+                let badgeStyle = 'w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ';
+
+                if (isRevealed) {
+                    if (idx === q.correctIndex) {
+                        cardStyle += 'border-emerald-500 bg-emerald-50/70 shadow-sm';
+                        badgeStyle += 'bg-emerald-600 text-white';
+                    } else if (idx === userAns && userAns !== q.correctIndex) {
+                        cardStyle += 'border-rose-500 bg-rose-50/70';
+                        badgeStyle += 'bg-rose-600 text-white';
+                    } else {
+                        cardStyle += 'border-slate-200 bg-white opacity-60';
+                        badgeStyle += 'bg-slate-200 text-slate-600';
+                    }
+                } else {
+                    if (userAns === idx) {
+                        cardStyle += 'border-[#003366] bg-sky-50/70 shadow-md ring-2 ring-[#003366]/20';
+                        badgeStyle += 'bg-[#003366] text-white';
+                    } else {
+                        cardStyle += 'border-slate-200 bg-white hover:border-sky-400 hover:bg-slate-50';
+                        badgeStyle += 'bg-slate-100 text-slate-700';
+                    }
+                }
+
+                return `
+                    <button onclick="selectOption(${idx})" ${isRevealed ? 'disabled' : ''} class="${cardStyle}">
+                        <div class="w-full flex justify-between items-center">
+                            <span class="${badgeStyle}">${letters[idx]}</span>
+                            ${isRevealed && idx === q.correctIndex ? '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>' : ''}
+                            ${isRevealed && idx === userAns && userAns !== q.correctIndex ? '<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>' : ''}
+                        </div>
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 pointer-events-none">
+                            ${optSvg}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // Caja de explicación
+            const expBox = document.getElementById('q-explanation-box');
+            if (isRevealed) {
+                expBox.classList.remove('hidden');
+                const isCorrect = userAns === q.correctIndex;
+                expBox.className = `mt-6 p-4 rounded-xl border text-sm fade-in ${isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}`;
+
+                document.getElementById('exp-icon').innerHTML = isCorrect
+                    ? '<i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>'
+                    : '<i data-lucide="info" class="w-5 h-5 text-amber-600"></i>';
+
+                document.getElementById('exp-title').textContent = isCorrect
+                    ? `¡Correcto! La respuesta es la opción ${letters[q.correctIndex]}.`
+                    : `Respuesta correcta: Opción ${letters[q.correctIndex]}`;
+
+                document.getElementById('exp-text').textContent = q.explanation;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Estado de los botones inferiores
+            document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+
+            const btnCheck = document.getElementById('btn-check');
+            if (isRevealed || userAns === null) {
+                btnCheck.classList.add('hidden');
+            } else {
+                btnCheck.classList.remove('hidden');
+            }
+
+            const btnNextText = document.getElementById('btn-next-text');
+            if (state.currentIndex === total - 1) {
+                btnNextText.textContent = state.isReviewMode ? 'Ver Resumen' : 'Finalizar';
+            } else {
+                btnNextText.textContent = 'Siguiente';
+            }
+
+            lucide.createIcons();
+        }
+
+        function selectOption(optionIndex) {
+            if (state.checkedStatus[state.currentIndex] || state.isReviewMode) return;
+            state.userAnswers[state.currentIndex] = optionIndex;
+            renderQuestion();
+        }
+
+        function verifyCurrentAnswer() {
+            if (state.userAnswers[state.currentIndex] === null) return;
+            state.checkedStatus[state.currentIndex] = true;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentIndex < state.questions.length - 1) {
+                state.currentIndex++;
+                renderQuestion();
+            } else {
+                if (state.isReviewMode) {
+                    showResultsView();
+                } else {
+                    confirmFinish();
+                }
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            state.currentIndex = idx;
+            renderQuestion();
+        }
+
+        function confirmFinish() {
+            const unanswered = state.userAnswers.filter(a => a === null).length;
+            const modal = document.getElementById('custom-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            if (unanswered > 0) {
+                title.textContent = 'Preguntas sin responder';
+                body.textContent = `Tienes ${unanswered} pregunta(s) sin seleccionar. ¿Estás seguro de que deseas finalizar y calificar el simulacro?`;
+            } else {
+                title.textContent = '¿Entregar simulacro?';
+                body.textContent = 'Has respondido todas las preguntas. ¿Deseas ver tu calificación y retroalimentación ahora?';
+            }
+
+            confirmBtn.onclick = () => {
+                closeModal();
+                finishQuiz();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function finishQuiz() {
+            clearInterval(state.timerInterval);
+            document.getElementById('timer-badge').classList.add('hidden');
+            showResultsView();
+        }
+
+        function showResultsView() {
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-results').classList.remove('hidden');
+
+            let correctCount = 0;
+            const statsByCat = {
+                analogias: { name: 'Analogías de Figuras', total: 0, correct: 0 },
+                matrices: { name: 'Matrices de Figuras', total: 0, correct: 0 },
+                series: { name: 'Series de Figuras', total: 0, correct: 0 }
+            };
+
+            state.questions.forEach((q, idx) => {
+                const isCorrect = state.userAnswers[idx] === q.correctIndex;
+                if (isCorrect) correctCount++;
+                if (statsByCat[q.category]) {
+                    statsByCat[q.category].total++;
+                    if (isCorrect) statsByCat[q.category].correct++;
+                }
+            });
+
+            const total = state.questions.length;
+            const percentage = Math.round((correctCount / total) * 100);
+
+            // Calcular tiempo empleado
+            const elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+            const mins = Math.floor(elapsedSeconds / 60);
+            const secs = elapsedSeconds % 60;
+
+            document.getElementById('res-score').textContent = `${correctCount}/${total}`;
+            document.getElementById('res-percent').textContent = `${percentage}%`;
+            document.getElementById('res-time').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            // Renderizar desglose
+            const breakdownEl = document.getElementById('res-breakdown');
+            const activeCats = Object.values(statsByCat).filter(c => c.total > 0);
+
+            breakdownEl.innerHTML = `<h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Desempeño por temática</h4>` +
+                activeCats.map(cat => {
+                    const catPct = Math.round((cat.correct / cat.total) * 100);
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-700">${cat.name}</span>
+                                <span class="text-slate-900">${cat.correct} / ${cat.total} (${catPct}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="bg-[#003366] h-2 rounded-full transition-all duration-500" style="width: ${catPct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            lucide.createIcons();
+        }
+
+        function reviewExam() {
+            state.isReviewMode = true;
+            state.currentIndex = 0;
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function resetToHome() {
+            clearInterval(state.timerInterval);
+            document.getElementById('timer-badge').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
